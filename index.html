@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CV Editor</title>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        input, textarea, button { width: 100%; margin: 10px 0; }
+        @media (max-width: 600px) {
+            .container { padding: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>CV Editor</h1>
+        <textarea id="cvContent" placeholder="Enter your CV content here..."></textarea>
+        <button id="saveBtn">Save</button>
+        <button id="exportBtn">Export to PDF</button>
+    </div>
+
+    <script>
+        function saveToLocalStorage() {
+            const content = document.getElementById('cvContent').value;
+            try {
+                localStorage.setItem('cvContent', content);
+                alert('CV content saved!');
+            } catch (e) {
+                console.error('Error saving to localStorage:', e);
+                alert('Failed to save. Please try again.');
+            }
+        }
+
+        function exportToPDF() {
+            const content = document.getElementById('cvContent').value;
+            if (!content) {
+                alert('Please enter some content before exporting to PDF.');
+                return;
+            }
+            const blob = new Blob([content], { type: 'application/pdf' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'cv.pdf';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        document.getElementById('saveBtn').onclick = saveToLocalStorage;
+        document.getElementById('exportBtn').onclick = exportToPDF;
+        window.onload = function() {
+            const savedContent = localStorage.getItem('cvContent');
+            if (savedContent) {
+                document.getElementById('cvContent').value = savedContent;
+            }
+        };
+    </script>
+</body>
+</html>
